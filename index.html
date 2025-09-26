@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Coaching Session</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS部分は変更なし */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #ffecd1 0%, #fcb69f 100%);
+            min-height: 100vh;
+            color: #5a5a5a;
+            overflow: hidden;
+        }
+
+        /* 共通スタイル */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            text-align: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s ease;
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .screen.prev {
+            transform: translateX(-100%);
+        }
+
+        .screen-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #6b5b95;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .screen-subtitle {
+            font-size: 18px;
+            color: #8a8a8a;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6b5b95, #88d3ce);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 91, 149, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #8a8a8a;
+            border: 2px solid #d4af8c;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #d4af8c;
+            color: white;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.8);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            color: #6b5b95;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        /* ステップインジケーター */
+        .step-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: #6b5b95;
+            transform: scale(1.2);
+        }
+
+        /* Screen 1: Welcome */
+        .welcome-content {
+            max-width: 700px;
+        }
+
+        .welcome-message {
+            font-size: 20px;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            color: #6b5b95;
+            font-style: italic;
+        }
+
+        /* Screen 2: Meditation */
+        .meditation-container {
+            text-align: center;
+        }
+
+        .breathing-circle {
+            width: 200px;
+            height: 200px;
+            border: 3px solid #88d3ce;
+            border-radius: 50%;
+            margin: 40px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 4s ease-in-out;
+        }
+
+        .breathing-circle.inhale {
+            transform: scale(1.2);
+        }
+
+        .breathing-circle.exhale {
+            transform: scale(0.8);
+        }
+
+        .breathing-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #6b5b95;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 600;
+            color: #6b5b95;
+            margin-bottom: 20px;
+        }
+
+        /* Screen 3: Question */
+        .question-container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .question-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            border: 2px solid #d4af8c;
+            border-radius: 15px;
+            font-size: 16px;
+            resize: none;
+            background: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #6b5b95;
+        }
+
+        /* Screen 4: First Intuition */
+        .question-display {
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 4px solid #6b5b95;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .question-display h3 {
+            color: #6b5b95;
+            margin-bottom: 10px;
+        }
+
+        .intuition-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #d4af8c;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: none;
+            background: rgba(255,255,255,0.9);
+        }
+
+        /* Screen 5: Card Selection - プルダウン用に微調整 */
+        .card-selection-controls {
+            max-width: 400px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .card-option { /* グリッドではなくなったが、スタイルは残す */
+            padding: 10px;
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        /* Screen 6: Card Display */
+        .card-display {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(135deg, #6b5b95, #88d3ce);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: white;
+            margin: 30px auto;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card-display:hover {
+            transform: scale(1.05);
+        }
+
+        .card-meaning {
+            max-width: 500px;
+            padding: 20px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .card-meaning.show {
+            display: block;
+        }
+
+        /* Screen 7: New Insights */
+        .insights-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            border: 2px solid #d4af8c;
+            border-radius: 15px;
+            font-size: 16px;
+            resize: none;
+            background: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+        }
+
+        .dropdown-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #d4af8c;
+            border-radius: 10px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.9);
+            color: #5a5a5a;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-select:focus {
+            outline: none;
+            border-color: #6b5b95;
+        }
+
+        .dropdown-select:disabled {
+            background: rgba(200,200,200,0.3);
+            cursor: not-allowed;
+            color: #aaa;
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-primary:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 236, 209, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #d4af8c;
+            border-top: 4px solid #6b5b95;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: #6b5b95;
+            font-weight: 500;
+        }
+
+        /* Screen 8: Final Report */
+        .report-container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .report-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .report-label {
+            font-weight: 600;
+            color: #6b5b95;
+            margin-bottom: 8px;
+        }
+
+        .report-content {
+            color: #5a5a5a;
+            line-height: 1.6;
+        }
+
+        .affirmation-box {
+            background: linear-gradient(135deg, #f0f8ff, #fff8f0);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #6b5b95;
+            margin-top: 20px;
+        }
+
+        .affirmation-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 20px;
+            color: #6b5b95;
+            margin-bottom: 10px;
+        }
+
+        .affirmation-translation {
+            font-size: 14px;
+            color: #8a8a8a;
+            font-style: italic;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            .screen {
+                padding: 20px;
+            }
+            
+            .screen-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="screen active" id="screen-1">
+        <div class="welcome-content">
+            <h1 class="screen-title">Welcome to Your Journey</h1>
+            <p class="welcome-message">
+                Today you embark on a path of self-discovery and personal growth. 
+                Through the wisdom of the cards and the power of your own intuition, 
+                you'll uncover insights that can transform your perspective and guide your decisions.
+                <br><br>
+                Trust the process, trust yourself, and let your inner wisdom shine.
+            </p>
+            <button class="btn-primary" onclick="nextScreen()">はじめる</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-2">
+        <button class="back-btn" onclick="prevScreen()">←</button>
+        <div class="meditation-container">
+            <h1 class="screen-title">Deep Breathing</h1>
+            <p class="screen-subtitle">センターに戻り、心を静めましょう</p>
+            
+            <div class="timer-display" id="meditationTimer">3:00</div>
+            
+            <div class="breathing-circle" id="breathingCircle">
+                <span class="breathing-text" id="breathingText">準備中...</span>
+            </div>
+            
+            <button class="btn-secondary" onclick="skipMeditation()">スキップ</button>
+            <button class="btn-primary" onclick="startMeditation()">開始</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-3">
+        <button class="back-btn" onclick="prevScreen()">←</button>
+        <div class="question-container">
+            <h1 class="screen-title">Your Question</h1>
+            <p class="screen-subtitle">
+                シャッフルしながら、聞きたいことを明確な疑問文にしていきましょう
+            </p>
+            
+            <textarea 
+                class="question-input" 
+                id="questionInput"
+                placeholder="例：私の転職に関して、今最も重要な視点は何ですか？"
+            ></textarea>
+            
+            <button class="btn-primary" onclick="validateAndNext('questionInput')">準備完了 - カードを引く</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-4">
+        <button class="back-btn" onclick="prevScreen()">←</button>
+        <div class="question-container">
+            <div class="question-display">
+                <h3>あなたの質問：</h3>
+                <p id="displayedQuestion"></p>
+            </div>
+            
+            <h1 class="screen-title">First Intuition</h1>
+            <p class="screen-subtitle">直感的に受け取ったメッセージを記録してください</p>
+            
+            <textarea 
+                class="intuition-input" 
+                id="firstIntuition"
+                placeholder="カードを引いた瞬間、どんな感覚や言葉が浮かびましたか？"
+            ></textarea>
+            
+            <button class="btn-primary" onclick="validateAndNext('firstIntuition')">次へ</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-5">
+        <button class="back-btn" onclick="prevScreen()">←</button>
+        <div class="card-selection-controls">
+            <h1 class="screen-title">Which Card?</h1>
+            <p class="screen-subtitle">引いたカードをカテゴリと名称で選択してください</p>
+            
+            <select class="dropdown-select" id="cardCategory" onchange="updateCardOptions()">
+                <option value="">-- カテゴリを選択してください --</option>
+                <option value="majorArcana">大アルカナ</option>
+                <option value="wands">ワンド</option>
+                <option value="swords">ソード</option>
+                <option value="cups">カップ</option>
+                <option value="pentacles">ペンタクル</option>
+            </select>
+
+            <select class="dropdown-select" id="specificCard" onchange="enableConfirmButton()" disabled>
+                <option value="">-- 上でカテゴリを選択してください --</option>
+            </select>
+            
+            <button class="btn-primary" onclick="confirmCardSelection()" id="confirmCardBtn" disabled>このカードです</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-6">
+        <button class="back-btn" onclick="prevScreen()">←</button>
+        <div>
+            <h1 class="screen-title" id="selectedCardName"></h1>
+            <p class="screen-subtitle">カードをタップして意味を表示</p>
+            
+            <div class="card-display" id="cardDisplay" onclick="toggleCardMeaning()">
+                <span id="cardEmoji"></span>
+            </div>
+            
+            <div class="card-meaning" id="cardMeaning">
+                <div class="report-label">キーワード:</div>
+                <div class="report-content" id="cardKeywords"></div>
+            </div>
+            
+            <button class="btn-primary" onclick="nextScreen()">次へ</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-7">
+        <button class="back-btn" onclick="prevScreen()">←</button>
+        <div class="question-container">
+            <h1 class="screen-title">New Insights</h1>
+            <p class="screen-subtitle">
+                カードの画像と意味を見て、新たに受け取ったインスピレーションを記録しましょう
+            </p>
+            
+            <textarea 
+                class="insights-input" 
+                id="newInsights"
+                placeholder="カードの詳細を見た後で、どんな新しい気づきや洞察がありましたか？"
+            ></textarea>
+            
+            <button class="btn-primary" onclick="validateAndNext('newInsights')">完了</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-8">
+        <div class="report-container">
+            <h1 class="screen-title">Your Reading Report</h1>
+            
+            <div class="report-section">
+                <div class="report-label">質問:</div>
+                <div class="report-content" id="reportQuestion"></div>
+            </div>
+            
+            <div class="report-section">
+                <div class="report-label">選択したカード:</div>
+                <div class="report-content" id="reportCard"></div>
+            </div>
+            
+            <div class="report-section">
+                <div class="report-label">最初の直感:</div>
+                <div class="report-content" id="reportIntuition"></div>
+            </div>
+            
+            <div class="report-section">
+                <div class="report-label">新しい洞察:</div>
+                <div class="report-content" id="reportInsights"></div>
+            </div>
+            
+            <div class="affirmation-box">
+                <div class="affirmation-text" id="affirmationText"></div>
+                <div class="affirmation-translation" id="affirmationTranslation"></div>
+            </div>
+            
+            <button class="btn-primary" onclick="saveReport()">保存</button>
+            <button class="btn-secondary" onclick="startOver()">新しいリーディング</button>
+        </div>
+        <div class="step-indicator">
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot active"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 1;
+        let sessionData = {
+            selectedCard: null
+        };
+        let meditationInterval;
+        let meditationTimeLeft = 180; // 3分
+        let isTimerRunning = false;
+        
+        // 🔮 78枚のタロットカードデータ
+        const tarotCards = {
+            majorArcana: [
+                { id: 'm0', name: 'The Fool', emoji: '🃏', keywords: 'New beginnings, Adventure, Leap of faith, Pure potential', affirmation: 'My spirit soars free, embracing infinite possibilities', translation: '私の魂は自由に舞い上がり、無限の可能性を抱きしめます' },
+                { id: 'm1', name: 'The Magician', emoji: '🔮', keywords: 'Creative power, Manifestation, Will, Focus', affirmation: 'I channel divine power through my creative will', translation: '私は神聖なる力を創造の意志により具現化します' },
+                { id: 'm2', name: 'The High Priestess', emoji: '🌙', keywords: 'Intuition, Mystery, Subconscious, Inner wisdom', affirmation: 'My intuition flows deep and clear like moonlit waters', translation: '私の直感は月光に照らされた水のように、深く澄んでいます' },
+                { id: 'm3', name: 'The Empress', emoji: '👑', keywords: 'Abundance, Nurturing, Creativity, Fertility', affirmation: 'I nurture abundance and beauty in all I create', translation: '私は創造する全てに、豊かさと美しさを育みます' },
+                { id: 'm4', name: 'The Emperor', emoji: '🏛️', keywords: 'Authority, Structure, Leadership, Stability', affirmation: 'I build strong foundations with wisdom and purpose', translation: '私は知恵と目的を持って、強固な基盤を築きます' },
+                { id: 'm5', name: 'The Hierophant', emoji: '🇻🇦', keywords: 'Tradition, Institution, Conformity, Beliefs', affirmation: 'I honor the wisdom of tradition while seeking my own truth', translation: '私は伝統の知恵を尊びつつ、私自身の真実を探求します' },
+                { id: 'm6', name: 'The Lovers', emoji: '👩‍❤️‍👨', keywords: 'Choice, Union, Harmony, Relationship', affirmation: 'I choose love and alignment in all my relationships', translation: '私はすべての関係において、愛と調和を選びます' },
+                { id: 'm7', name: 'The Chariot', emoji: '⚔️', keywords: 'Control, Victory, Determination, Travel', affirmation: 'I move forward with determined focus and spiritual control', translation: '私は決意ある集中と精神的な制御をもって前進します' },
+                { id: 'm8', name: 'Strength', emoji: '♌', keywords: 'Courage, Compassion, Inner strength, Taming', affirmation: 'My strength lies in my gentle spirit and unwavering courage', translation: '私の強さは、穏やかな精神と揺るぎない勇気にあります' },
+                { id: 'm9', name: 'The Hermit', emoji: '👴', keywords: 'Introspection, Solitude, Search for self, Inner guidance', affirmation: 'I find light and wisdom in the silence of my inner journey', translation: '私は内なる旅の静寂の中に光と知恵を見出します' },
+                { id: 'm10', name: 'Wheel of Fortune', emoji: '☸️', keywords: 'Cycles, Destiny, Change, Turning point', affirmation: 'I welcome the turning of the wheel, trusting my destiny', translation: '私は運命の輪の転換を歓迎し、私の運命を信頼します' },
+                { id: 'm11', name: 'Justice', emoji: '⚖️', keywords: 'Fairness, Truth, Law, Cause and effect', affirmation: 'I seek truth and act with integrity and balance', translation: '私は真実を求め、誠実さとバランスをもって行動します' },
+                { id: 'm12', name: 'The Hanged Man', emoji: '🧘', keywords: 'Suspension, Perspective, Surrender, Sacrifice', affirmation: 'I embrace a new perspective by pausing and surrendering', translation: '私は一時停止し、委ねることで新しい視点を受け入れます' },
+                { id: 'm13', name: 'Death', emoji: '💀', keywords: 'Ending, Transition, Change, Transformation', affirmation: 'I release the past to embrace my inevitable transformation', translation: '私は過去を解放し、避けられない変容を受け入れます' },
+                { id: 'm14', name: 'Temperance', emoji: '😇', keywords: 'Balance, Harmony, Moderation, Patience', affirmation: 'I mix the elements of my life with gentle patience and perfect balance', translation: '私は人生の要素を穏やかな忍耐と完璧なバランスで調和させます' },
+                { id: 'm15', name: 'The Devil', emoji: '⛓️', keywords: 'Bondage, Addiction, Materialism, Shadow self', affirmation: 'I break the chains of illusion and claim my freedom', translation: '私は幻想の鎖を断ち切り、私の自由を主張します' },
+                { id: 'm16', name: 'The Tower', emoji: '🗼', keywords: 'Sudden change, Breakdown, Revelation, Upheaval', affirmation: 'I allow old structures to fall, making space for truth', translation: '私は古い構造が崩れることを許し、真実のための空間を作ります' },
+                { id: 'm17', name: 'The Star', emoji: '⭐', keywords: 'Hope, Inspiration, Guidance, Spiritual insight', affirmation: 'My hope shines eternal, lighting paths for others', translation: '私の希望は永遠に輝き、他者の道を照らします' },
+                { id: 'm18', name: 'The Moon', emoji: '🌕', keywords: 'Illusion, Intuition, Fear, Subconscious', affirmation: 'I trust my inner guidance to light the path through the darkness', translation: '私は内なる導きを信頼し、暗闇の中の道を照らします' },
+                { id: 'm19', name: 'The Sun', emoji: '☀️', keywords: 'Joy, Success, Vitality, Celebration', affirmation: 'My light shines brightly, bringing joy and warmth to the world', translation: '私の光は明るく輝き、世界に喜びと暖かさをもたらします' },
+                { id: 'm20', name: 'Judgement', emoji: '🎺', keywords: 'Rebirth, Inner calling, Absolution, Awakening', affirmation: 'I hear the call of my soul and step into my true self', translation: '私は魂の呼び声を聞き、真の自分へと踏み出します' },
+                { id: 'm21', name: 'The World', emoji: '🌎', keywords: 'Completion, Achievement, Travel, Integration', affirmation: 'I embrace the culmination of my journey and celebrate my wholeness', translation: '私は私の旅の集大成を受け入れ、私の全体性を祝います' }
+            ],
+            minorArcana: {
+                wands: [
+                    { id: 'wA', name: 'Ace of Wands', emoji: '🔥', keywords: 'Inspiration, New venture, Creativity, Potential', affirmation: 'A spark of divine inspiration ignites my new beginning', translation: '神聖なインスピレーションの火花が、私の新しい始まりに火をつけます' },
+                    { id: 'w2', name: 'Two of Wands', emoji: '🔥', keywords: 'Planning, Progress, Partnership, Future focus', affirmation: 'I envision my future and take confident steps toward it', translation: '私は未来を思い描き、自信を持ってその方向へ進みます' },
+                    { id: 'w3', name: 'Three of Wands', emoji: '🔥', keywords: 'Expansion, Foresight, Overseas trade, Success', affirmation: 'My efforts are expanding, bringing a wider view of success', translation: '私の努力は広がり、成功のより広い視界をもたらします' },
+                    { id: 'w4', name: 'Four of Wands', emoji: '🔥', keywords: 'Celebration, Harmony, Home, Community', affirmation: 'My foundation is stable, and I celebrate my safe harbor', translation: '私の基盤は安定しており、私は私の安全な港を祝います' },
+                    { id: 'w5', name: 'Five of Wands', emoji: '🔥', keywords: 'Conflict, Competition, Disagreement, Stress', affirmation: 'I navigate challenges with strength and healthy competition', translation: '私は強さと健全な競争心をもって課題を乗り越えます' },
+                    { id: 'w6', name: 'Six of Wands', emoji: '🔥', keywords: 'Victory, Public recognition, Progress, Self-confidence', affirmation: 'I stand tall in my achievements and accept recognition with grace', translation: '私は自分の成果を堂々と示し、優雅に称賛を受け入れます' },
+                    { id: 'w7', name: 'Seven of Wands', emoji: '🔥', keywords: 'Defense, Perseverance, Challenge, Standing firm', affirmation: 'I defend my boundaries and stand firm in my truth', translation: '私は自分の境界を守り、自分の真実の中にしっかりと立ちます' },
+                    { id: 'w8', name: 'Eight of Wands', emoji: '🔥', keywords: 'Movement, Speed, Communication, Travel', affirmation: 'Things are moving swiftly; I embrace rapid change', translation: '物事は迅速に動いています。私は急速な変化を受け入れます' },
+                    { id: 'w9', name: 'Nine of Wands', emoji: '🔥', keywords: 'Resilience, Determination, Final challenge, Inner strength', affirmation: 'I have the resilience to overcome any final obstacles', translation: '私には、いかなる最終的な障害も乗り越える回復力があります' },
+                    { id: 'w10', name: 'Ten of Wands', emoji: '🔥', keywords: 'Burden, Responsibility, Overcommitment, Stress', affirmation: 'I release the burden and choose to manage my responsibilities wisely', translation: '私は重荷を解放し、責任を賢く管理することを選びます' },
+                    { id: 'wP', name: 'Page of Wands', emoji: '🔥', keywords: 'Excitement, Exploration, Messenger, Creative spark', affirmation: 'I am ready to explore new ideas with infectious enthusiasm', translation: '私は伝染するような熱意をもって新しいアイデアを探求する準備ができています' },
+                    { id: 'wN', name: 'Knight of Wands', emoji: '🔥', keywords: 'Action, Energy, Passion, Impulsiveness', affirmation: 'I charge forward with passion and decisive, focused energy', translation: '私は情熱と、決定的で集中したエネルギーをもって突進します' },
+                    { id: 'wQ', name: 'Queen of Wands', emoji: '🔥', keywords: 'Courage, Confidence, Social butterfly, Determination', affirmation: 'I radiate confidence and warmth, inspiring those around me', translation: '私は自信と温かさを放ち、周りの人々を鼓舞します' },
+                    { id: 'wK', name: 'King of Wands', emoji: '🔥', keywords: 'Vision, Natural leader, Authority, Entrepreneur', affirmation: 'I lead with clarity, vision, and empowering creativity', translation: '私は明確さ、ビジョン、そして力づける創造性をもって導きます' }
+                ],
+                swords: [
+                    { id: 'sA', name: 'Ace of Swords', emoji: '🗡️', keywords: 'Clarity, Breakthrough, Truth, Mental power', affirmation: 'The sword of truth cuts through confusion, bringing clarity', translation: '真実の剣が混乱を切り裂き、明快さをもたらします' },
+                    { id: 's2', name: 'Two of Swords', emoji: '🗡️', keywords: 'Stalemate, Indecision, Blocked emotions, Truce', affirmation: 'I remove the blindfold and face my choices with clear sight', translation: '私は目隠しを取り去り、明確な視界をもって自分の選択に立ち向かいます' },
+                    { id: 's3', name: 'Three of Swords', emoji: '🗡️', keywords: 'Heartbreak, Sorrow, Separation, Loss', affirmation: 'I acknowledge my pain, allowing healing and new growth to begin', translation: '私は痛みを認め、癒やしと新しい成長が始まることを許します' },
+                    { id: 's4', name: 'Four of Swords', emoji: '🗡️', keywords: 'Rest, Recuperation, Meditation, Peace', affirmation: 'I take the necessary rest to restore my body and mind', translation: '私は心と体を回復させるために必要な休息を取ります' },
+                    { id: 's5', name: 'Five of Swords', emoji: '🗡️', keywords: 'Conflict, Loss, Hollow victory, Self-sabotage', affirmation: 'I choose to resolve conflict and seek harmony, not just victory', translation: '私は紛争を解決し、単なる勝利ではなく調和を求めることを選びます' },
+                    { id: 's6', name: 'Six of Swords', emoji: '🗡️', keywords: 'Passage, Moving on, Transition, Travel', affirmation: 'I leave the turmoil behind and move toward calmer waters', translation: '私は混乱を後にし、より穏やかな水域へと向かいます' },
+                    { id: 's7', name: 'Seven of Swords', emoji: '🗡️', keywords: 'Deception, Strategy, Theft, Sneaky actions', affirmation: 'I use my intelligence wisely, acting with integrity and openness', translation: '私は知性を賢く使い、誠実さと開放性をもって行動します' },
+                    { id: 's8', name: 'Eight of Swords', emoji: '🗡️', keywords: 'Restriction, Trapped, Self-imposed limitation, Isolation', affirmation: 'I see that the restrictions are illusions and choose freedom', translation: '私は制約が幻想であることを見て、自由を選びます' },
+                    { id: 's9', name: 'Nine of Swords', emoji: '🗡️', keywords: 'Anxiety, Worry, Nightmare, Guilt', affirmation: 'I release worry and trust that the dawn brings a new perspective', translation: '私は心配を手放し、夜明けが新しい視点をもたらすと信じます' },
+                    { id: 's10', name: 'Ten of Swords', emoji: '🗡️', keywords: 'Ruin, Rock bottom, Painful ending, Martyrdom', affirmation: 'This painful ending marks the beginning of my ultimate breakthrough', translation: 'この痛ましい終わりは、私の究極の突破口の始まりを告げます' },
+                    { id: 'sP', name: 'Page of Swords', emoji: '🗡️', keywords: 'Alertness, New ideas, Curiosity, Eagerness', affirmation: 'I observe the world with sharp curiosity and an open mind', translation: '私は鋭い好奇心と開かれた心をもって世界を観察します' },
+                    { id: 'sN', name: 'Knight of Swords', emoji: '🗡️', keywords: 'Ambition, Haste, Directness, Intellectual force', affirmation: 'I pursue my goals with fearless conviction and rapid action', translation: '私は恐れを知らない信念と迅速な行動で目標を追求します' },
+                    { id: 'sQ', name: 'Queen of Swords', emoji: '🗡️', keywords: 'Sharp wit, Independent, Clear boundaries, Honest', affirmation: 'I communicate my truth with intellectual clarity and honesty', translation: '私は知的な明快さと正直さをもって私の真実を伝えます' },
+                    { id: 'sK', name: 'King of Swords', emoji: '🗡️', keywords: 'Intellectual power, Authority, Truth, Judgment', affirmation: 'I rule my mind with logic, truth, and unwavering moral code', translation: '私は論理、真実、そして揺るぎない道徳律をもって私の心を支配します' }
+                ],
+                cups: [
+                    { id: 'cA', name: 'Ace of Cups', emoji: '💧', keywords: 'New emotion, Intuition, Love, Deep feeling', affirmation: 'My heart overflows with love and emotional potential', translation: '私の心は愛と感情的な可能性で溢れています' },
+                    { id: 'c2', name: 'Two of Cups', emoji: '💧', keywords: 'Union, Partnership, Love, Mutual respect', affirmation: 'I attract loving partnerships based on mutual respect and harmony', translation: '私は相互の尊重と調和に基づいた愛に満ちたパートナーシップを引き寄せます' },
+                    { id: 'c3', name: 'Three of Cups', emoji: '💧', keywords: 'Celebration, Friendship, Community, Joy', affirmation: 'I celebrate life and share my joy with my trusted community', translation: '私は人生を祝い、信頼できるコミュニティと喜びを分かち合います' },
+                    { id: 'c4', name: 'Four of Cups', emoji: '💧', keywords: 'Apathy, Contemplation, Dissatisfaction, Missed opportunity', affirmation: 'I appreciate the gifts I have, opening my eyes to new possibilities', translation: '私は持っている贈り物に感謝し、新しい可能性に目を開きます' },
+                    { id: 'c5', name: 'Five of Cups', emoji: '💧', keywords: 'Loss, Regret, Grief, Moving past sadness', affirmation: 'I acknowledge what is lost, but choose to see what remains', translation: '私は失われたものを認めますが、残っているものを見ることを選びます' },
+                    { id: 'c6', name: 'Six of Cups', emoji: '💧', keywords: 'Nostalgia, Childhood, Innocence, Reunion', affirmation: 'I embrace the sweet innocence and joyful memories of the past', translation: '私は過去の甘い無邪気さと楽しい思い出を受け入れます' },
+                    { id: 'c7', name: 'Seven of Cups', emoji: '💧', keywords: 'Fantasy, Wishful thinking, Illusion, Choice', affirmation: 'I focus my vision to choose the best path from the many options', translation: '私は自分のビジョンを集中させ、多くの選択肢の中から最良の道を選びます' },
+                    { id: 'c8', name: 'Eight of Cups', emoji: '💧', keywords: 'Abandonment, Seeking truth, Moving on, Spiritual journey', affirmation: 'I leave behind what no longer serves me to seek greater fulfillment', translation: '私はもはや私に役立たないものを後にし、より大きな充足を求めます' },
+                    { id: 'c9', name: 'Nine of Cups', emoji: '💧', keywords: 'Wish fulfillment, Satisfaction, Comfort, Contentment', affirmation: 'My heart\'s desires are manifesting, and I enjoy my well-earned contentment', translation: '私の心の願いは具現化しており、私はよく得た満足を楽しんでいます' },
+                    { id: 'c10', name: 'Ten of Cups', emoji: '💧', keywords: 'Perfect harmony, Joy, Emotional fulfillment, Family', affirmation: 'I am surrounded by love, joy, and emotional fulfillment', translation: '私は愛、喜び、感情的な充足に囲まれています' },
+                    { id: 'cP', name: 'Page of Cups', emoji: '💧', keywords: 'Creative invitation, Sensitive, Intuitive, New feelings', affirmation: 'I welcome emotional news and approach life with gentle sensitivity', translation: '私は感情的なニュースを歓迎し、穏やかな感受性をもって人生に接します' },
+                    { id: 'cN', name: 'Knight of Cups', emoji: '💧', keywords: 'Romance, Charm, Proposal, Imagination', affirmation: 'I am a messenger of love, acting with charm and heartfelt sincerity', translation: '私は愛の使者であり、魅力と心からの誠実さをもって行動します' },
+                    { id: 'cQ', name: 'Queen of Cups', emoji: '💧', keywords: 'Compassion, Intuition, Emotional stability, Nurturing', affirmation: 'I lead with intuitive wisdom and compassionate emotional depth', translation: '私は直感的な知恵と、思いやりのある感情の深さをもって導きます' },
+                    { id: 'cK', name: 'King of Cups', emoji: '💧', keywords: 'Emotional control, Diplomacy, Compassion, Stability', affirmation: 'I rule my emotions with calm authority and compassionate diplomacy', translation: '私は冷静な権威と思いやりのある外交手腕をもって私の感情を支配します' }
+                ],
+                pentacles: [
+                    { id: 'pA', name: 'Ace of Pentacles', emoji: '🪙', keywords: 'New opportunity, Prosperity, Stability, Manifestation', affirmation: 'A seed of abundance has been planted, promising material success', translation: '豊かさの種が植えられ、物質的な成功を約束します' },
+                    { id: 'p2', name: 'Two of Pentacles', emoji: '🪙', keywords: 'Balance, Juggling, Adaptability, Priorities', affirmation: 'I skillfully balance my responsibilities with flexible adaptability', translation: '私は柔軟な適応性をもって、私の責任を巧みに両立させます' },
+                    { id: 'p3', name: 'Three of Pentacles', emoji: '🪙', keywords: 'Teamwork, Collaboration, Learning, Skill display', affirmation: 'My skills are valued, and I thrive in collaborative work', translation: '私のスキルは評価され、私は共同作業で成功します' },
+                    { id: 'p4', name: 'Four of Pentacles', emoji: '🪙', keywords: 'Control, Possessiveness, Security, Holding on', affirmation: 'I maintain security while allowing my resources to flow freely', translation: '私は私のリソースが自由に流れることを許しながら、安全を維持します' },
+                    { id: 'p5', name: 'Five of Pentacles', emoji: '🪙', keywords: 'Worry, Loss, Poverty, Isolation, Hardship', affirmation: 'I seek and accept the help and resources available to me', translation: '私は私に利用可能な助けとリソースを探し、受け入れます' },
+                    { id: 'p6', name: 'Six of Pentacles', emoji: '🪙', keywords: 'Charity, Generosity, Giving and receiving, Balance', affirmation: 'I share my prosperity generously and receive abundance gracefully', translation: '私は私の繁栄を寛大に分かち合い、豊かさを優雅に受け取ります' },
+                    { id: 'p7', name: 'Seven of Pentacles', emoji: '🪙', keywords: 'Patience, Investment, Waiting, Assessment', affirmation: 'I trust the growth process and wait patiently for my harvest', translation: '私は成長のプロセスを信頼し、私の収穫を辛抱強く待ちます' },
+                    { id: 'p8', name: 'Eight of Pentacles', emoji: '🪙', keywords: 'Skill, Craftsmanship, Dedication, Mastery', affirmation: 'I dedicate myself to mastering my craft with meticulous focus', translation: '私は細心の注意を払って、私の技術を習得することに専念します' },
+                    { id: 'p9', name: 'Nine of Pentacles', emoji: '🪙', keywords: 'Luxury, Self-sufficiency, Solitude, Independence', affirmation: 'I enjoy the fruits of my labor in peaceful, independent luxury', translation: '私は平和で自立した贅沢の中で、私の労働の成果を楽しみます' },
+                    { id: 'p10', name: 'Ten of Pentacles', emoji: '🪙', keywords: 'Wealth, Legacy, Family, Foundation, Security', affirmation: 'I build a lasting legacy of material and familial prosperity', translation: '私は物質的および家族的な繁栄の永続的な遺産を築きます' },
+                    { id: 'pP', name: 'Page of Pentacles', emoji: '🪙', keywords: 'New ideas, Opportunity, Diligence, Study', affirmation: 'I receive new, practical ideas and diligently pursue my studies', translation: '私は新しい実践的なアイデアを受け取り、熱心に私の研究を追求します' },
+                    { id: 'pN', name: 'Knight of Pentacles', emoji: '🪙', keywords: 'Efficiency, Routine, Conservation, Reliable', affirmation: 'I move forward slowly and surely, with reliable dedication', translation: '私は信頼できる献身をもって、ゆっくりと確実に前進します' },
+                    { id: 'pQ', name: 'Queen of Pentacles', emoji: '🪙', keywords: 'Nurturing, Earthy, Practical, Security, Home', affirmation: 'I create a nourishing environment of practical, comforting security', translation: '私は実用的で心地よい安心感のある、滋養に満ちた環境を作り出します' },
+                    { id: 'pK', name: 'King of Pentacles', emoji: '🪙', keywords: 'Success, Wealth, Abundance, Provider, Stability', affirmation: 'I am a wise and stable provider, magnetizing long-term wealth', translation: '私は賢く安定した提供者であり、長期的な富を引き寄せます' }
+                ]
+            }
+        };
+
+        // 画面遷移・検証関数
+        function nextScreen() {
+            if (currentScreen < 8) {
+                switchToScreen(currentScreen + 1);
+            }
+        }
+
+        function prevScreen() {
+            if (currentScreen > 1) {
+                switchToScreen(currentScreen - 1);
+            }
+        }
+
+        function switchToScreen(screenNumber) {
+            document.getElementById(`screen-${currentScreen}`).classList.remove('active');
+            document.getElementById(`screen-${currentScreen}`).classList.add('prev');
+            
+            setTimeout(() => {
+                document.getElementById(`screen-${currentScreen}`).classList.remove('prev');
+                document.getElementById(`screen-${screenNumber}`).classList.add('active');
+                currentScreen = screenNumber;
+                
+                // 特定画面の初期化処理
+                if (screenNumber === 4) {
+                    document.getElementById('displayedQuestion').textContent = sessionData.question || '';
+                } else if (screenNumber === 5) {
+                    // 画面5に遷移したらプルダウンの状態をリセット
+                    document.getElementById('cardCategory').value = '';
+                    updateCardOptions(); // 第二プルダウンをリセット
+                    document.getElementById('confirmCardBtn').disabled = true;
+                } else if (screenNumber === 8) {
+                    generateReport();
+                }
+            }, 250);
+        }
+
+        function validateAndNext(inputId) {
+            const input = document.getElementById(inputId);
+            const value = input.value.trim();
+            
+            if (!value) {
+                alert('入力を完了してから進んでください。');
+                return;
+            }
+            
+            // セッションデータに保存
+            if (inputId === 'questionInput') {
+                sessionData.question = value;
+            } else if (inputId === 'firstIntuition') {
+                sessionData.firstIntuition = value;
+            } else if (inputId === 'newInsights') {
+                sessionData.newInsights = value;
+            }
+            
+            nextScreen();
+        }
+
+        // 瞑想機能
+        function startMeditation() {
+            if (isTimerRunning) return;
+            
+            isTimerRunning = true;
+            const circle = document.getElementById('breathingCircle');
+            const text = document.getElementById('breathingText');
+            const timer = document.getElementById('meditationTimer');
+
+            let phase = 'inhale';
+            let phaseTime = 0;
+            
+            text.textContent = '息を吸って';
+            circle.classList.add('inhale');
+            
+            meditationInterval = setInterval(() => {
+                meditationTimeLeft--;
+                const minutes = Math.floor(meditationTimeLeft / 60);
+                const seconds = meditationTimeLeft % 60;
+                timer.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                phaseTime++;
+                
+                if (phase === 'inhale' && phaseTime >= 4) {
+                    phase = 'hold1';
+                    phaseTime = 0;
+                    text.textContent = '息を止めて';
+                    circle.classList.remove('inhale');
+                } else if (phase === 'hold1' && phaseTime >= 4) {
+                    phase = 'exhale';
+                    phaseTime = 0;
+                    text.textContent = '息を吐いて';
+                    circle.classList.add('exhale');
+                } else if (phase === 'exhale' && phaseTime >= 4) {
+                    phase = 'hold2';
+                    phaseTime = 0;
+                    text.textContent = '息を止めて';
+                    circle.classList.remove('exhale');
+                } else if (phase === 'hold2' && phaseTime >= 4) {
+                    phase = 'inhale';
+                    phaseTime = 0;
+                    text.textContent = '息を吸って';
+                    circle.classList.add('inhale');
+                }
+                
+                if (meditationTimeLeft <= 0) {
+                    clearInterval(meditationInterval);
+                    isTimerRunning = false;
+                    nextScreen();
+                }
+            }, 1000);
+        }
+
+        function skipMeditation() {
+            if (meditationInterval) {
+                clearInterval(meditationInterval);
+                isTimerRunning = false;
+            }
+            nextScreen();
+        }
+
+        // 2段階プルダウン機能
+        function updateCardOptions() {
+            const categorySelect = document.getElementById('cardCategory');
+            const cardSelect = document.getElementById('specificCard');
+            const confirmBtn = document.getElementById('confirmCardBtn');
+            
+            const category = categorySelect.value;
+            
+            // 第二プルダウンをリセット
+            cardSelect.innerHTML = '<option value="">-- カードを選択してください --</option>';
+            cardSelect.disabled = true;
+            confirmBtn.disabled = true;
+            
+            if (!category) {
+                cardSelect.innerHTML = '<option value="">-- 上でカテゴリを選択してください --</option>';
+                return;
+            }
+            
+            cardSelect.disabled = false;
+            
+            let cardsToDisplay = [];
+            if (category === 'majorArcana') {
+                cardsToDisplay = tarotCards.majorArcana;
+            } else if (tarotCards.minorArcana[category]) {
+                cardsToDisplay = tarotCards.minorArcana[category];
+            } else {
+                return; // 想定外のカテゴリ
+            }
+            
+            cardsToDisplay.forEach(card => {
+                const option = document.createElement('option');
+                option.value = card.id;
+                option.textContent = `${card.emoji} ${card.name}`;
+                cardSelect.appendChild(option);
+            });
+        }
+
+        function enableConfirmButton() {
+            const cardSelect = document.getElementById('specificCard');
+            const confirmBtn = document.getElementById('confirmCardBtn');
+            
+            // カードが選択されていれば、ボタンを有効にする
+            confirmBtn.disabled = !cardSelect.value;
+        }
+
+        function confirmCardSelection() {
+            const categorySelect = document.getElementById('cardCategory');
+            const cardSelect = document.getElementById('specificCard');
+            
+            if (!cardSelect.value) {
+                alert('カードを選択してください。');
+                return;
+            }
+            
+            // 選択されたカードを検索して取得
+            const category = categorySelect.value;
+            const cardId = cardSelect.value;
+            let selectedCard = null;
+            
+            if (category === 'majorArcana') {
+                selectedCard = tarotCards.majorArcana.find(card => card.id === cardId);
+            } else if (tarotCards.minorArcana[category]) {
+                selectedCard = tarotCards.minorArcana[category].find(card => card.id === cardId);
+            }
+            
+            if (!selectedCard) {
+                alert('エラー: カード情報が見つかりませんでした。');
+                return;
+            }
+            
+            sessionData.selectedCard = selectedCard;
+            
+            // 次の画面（画面6）にカード情報を表示
+            document.getElementById('selectedCardName').textContent = selectedCard.name;
+            document.getElementById('cardEmoji').textContent = selectedCard.emoji;
+            document.getElementById('cardKeywords').textContent = selectedCard.keywords;
+            
+            // 意味表示をリセット
+            document.getElementById('cardMeaning').classList.remove('show');
+
+            nextScreen();
+        }
+
+        function toggleCardMeaning() {
+            const meaning = document.getElementById('cardMeaning');
+            meaning.classList.toggle('show');
+        }
+
+        // レポート機能
+        function generateReport() {
+            document.getElementById('reportQuestion').textContent = sessionData.question || '未入力';
+            document.getElementById('reportCard').textContent = sessionData.selectedCard?.name || '未選択';
+            document.getElementById('reportIntuition').textContent = sessionData.firstIntuition || '未入力';
+            document.getElementById('reportInsights').textContent = sessionData.newInsights || '未入力';
+            
+            if (sessionData.selectedCard) {
+                document.getElementById('affirmationText').textContent = sessionData.selectedCard.affirmation;
+                document.getElementById('affirmationTranslation').textContent = sessionData.selectedCard.translation;
+            } else {
+                document.getElementById('affirmationText').textContent = 'カードを選択していません';
+                document.getElementById('affirmationTranslation').textContent = '';
+            }
+        }
+
+        function saveReport() {
+            alert('レポートを保存しました！ (この機能はダミーです)');
+        }
+
+        function startOver() {
+            currentScreen = 1;
+            sessionData = {};
+            meditationTimeLeft = 180;
+            isTimerRunning = false;
+            document.getElementById('meditationTimer').textContent = '3:00';
+            document.getElementById('breathingText').textContent = '準備中...';
+            document.getElementById('breathingCircle').className = 'breathing-circle';
+            
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active', 'prev');
+            });
+            
+            document.getElementById('screen-1').classList.add('active');
+        }
+    </script>
+</body>
+</html>
